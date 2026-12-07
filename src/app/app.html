@@ -1,0 +1,101 @@
+<main class="workspace">
+  <header class="page-header">
+    <h1>Emissor de recibos</h1>
+  </header>
+
+  <div class="workspace-grid">
+    <form class="editor" [formGroup]="form" (ngSubmit)="printReceipt()" aria-labelledby="editor-title">
+      <h2 id="editor-title">Dados do pagamento</h2>
+
+      <div class="fields">
+        <div class="field">
+          <label for="amount">Valor em reais</label>
+          <input id="amount" formControlName="amount" inputmode="decimal" placeholder="0,00"
+            aria-describedby="amount-hint" [attr.aria-invalid]="form.controls.amount.touched && form.controls.amount.invalid" required>
+          <small id="amount-hint">Use vírgula para os centavos. Ex.: 1.250,50.</small>
+          @if (form.controls.amount.touched && form.controls.amount.invalid) {
+            <small class="error" role="alert">Informe um valor entre R$ 0,01 e R$ 9.999.999.999,99.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="date">Data do pagamento</label>
+          <input id="date" type="date" formControlName="date" required>
+          @if (form.controls.date.touched && form.controls.date.invalid) {
+            <small class="error" role="alert">Informe a data do pagamento.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="payer">Quem pagou</label>
+          <input id="payer" formControlName="payer" maxlength="120" required>
+          @if (form.controls.payer.touched && form.controls.payer.invalid) {
+            <small class="error" role="alert">Informe o nome de quem pagou.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="recipient">Quem recebeu</label>
+          <input id="recipient" formControlName="recipient" maxlength="120" required>
+          @if (form.controls.recipient.touched && form.controls.recipient.invalid) {
+            <small class="error" role="alert">Informe o nome de quem recebeu.</small>
+          }
+        </div>
+
+        <div class="field field-wide">
+          <label for="reference">Referência do pagamento</label>
+          <input id="reference" formControlName="reference" maxlength="200" required>
+          @if (form.controls.reference.touched && form.controls.reference.invalid) {
+            <small class="error" role="alert">Informe o que foi pago.</small>
+          }
+        </div>
+
+        <div class="field field-wide">
+          <label for="place">Local <span>(opcional)</span></label>
+          <input id="place" formControlName="place" maxlength="120">
+        </div>
+
+        <div class="field field-wide">
+          <label for="notes">Observações <span>(opcional)</span></label>
+          <textarea id="notes" formControlName="notes" rows="3" maxlength="1000"></textarea>
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <button type="submit">Imprimir ou salvar em PDF</button>
+        <button type="button" class="secondary-action" (click)="newReceipt()">Novo recibo</button>
+      </div>
+    </form>
+
+    <section class="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Prévia do recibo</h2>
+
+      @let receipt = form.getRawValue();
+      <article class="receipt">
+        <header class="receipt-header">
+          <h3>Recibo de pagamento</h3>
+          <strong class="receipt-amount">{{ formattedAmount || 'R$ —' }}</strong>
+        </header>
+
+        <p class="receipt-statement">
+          Eu, <strong>{{ receipt.recipient.trim() || '________________' }}</strong>,
+          declaro que recebi de <strong>{{ receipt.payer.trim() || '________________' }}</strong>
+          a quantia de <strong>{{ formattedAmount || '________________' }}</strong>{{ writtenAmount ? ' (' + writtenAmount + ')' : '' }},
+          referente a <strong>{{ receipt.reference.trim() || '________________' }}</strong>.
+        </p>
+
+        @if (receipt.notes.trim()) {
+          <section class="receipt-notes">
+            <h4>Observações</h4>
+            <p>{{ receipt.notes.trim() }}</p>
+          </section>
+        }
+
+        <footer class="receipt-footer">
+          <p>{{ receipt.place.trim() ? receipt.place.trim() + ', ' : '' }}{{ formattedDate }}</p>
+          <div class="signature">{{ receipt.recipient.trim() }}</div>
+        </footer>
+      </article>
+    </section>
+  </div>
+</main>
